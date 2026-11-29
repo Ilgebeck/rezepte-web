@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Focaccia mit Biga — Rezept</title>
+<style>
+  :root {
+    --bg: #FBFAF7;
+    --card: #FFFFFF;
+    --border: #E5E2D8;
+    --border-strong: #D3CFC0;
+    --text: #2C2C2A;
+    --text-secondary: #5F5E5A;
+    --text-tertiary: #888780;
+    --accent: #B97A4A;
+    --accent-bg: #F5EEE3;
+    --accent-text: #6B4524;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 2rem 1rem 4rem;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; }
+
+  header { margin-bottom: 2rem; }
+  h1 { font-size: 26px; font-weight: 600; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .subtitle { font-size: 14px; color: var(--text-secondary); margin: 0; }
+
+  .ctrls-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.75rem;
+  }
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+  }
+  .ctrl-label { font-size: 14px; color: var(--text-secondary); font-weight: 500; }
+  .stepper { display: flex; align-items: center; gap: 14px; }
+  .stepper button {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    background: var(--card);
+    color: var(--text);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s, transform 0.1s;
+    padding: 0;
+  }
+  .stepper button:hover { background: var(--accent-bg); border-color: var(--accent); }
+  .stepper button:active { transform: scale(0.92); }
+  .stepper button:disabled { opacity: 0.35; cursor: not-allowed; }
+  .stepper-val {
+    min-width: 92px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .section-head {
+    font-size: 17px;
+    font-weight: 600;
+    margin: 1.75rem 0 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 100px;
+    background: var(--accent-bg);
+    color: var(--accent-text);
+    white-space: nowrap;
+  }
+  .section-note { font-size: 12.5px; font-weight: 400; color: var(--text-tertiary); }
+
+  .phase {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .phase-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-tertiary);
+    margin: 0 0 10px;
+  }
+  .ing {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14.5px;
+    gap: 12px;
+  }
+  .ing:last-child { border-bottom: none; }
+  .ing-name { line-height: 1.5; }
+  .ing-amt { font-weight: 600; min-width: 90px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .steps { margin-top: 1.1rem; }
+  .step { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+  .step-num {
+    min-width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--accent-bg);
+    color: var(--accent-text);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .step-text { font-size: 14.5px; color: var(--text); }
+  .step-text strong { font-weight: 700; }
+  .step-text .alt { color: var(--text-tertiary); font-size: 13px; }
+
+  .var-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 0.5rem; }
+  .var-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; }
+  .var-tag { font-size: 10.5px; font-weight: 600; color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 4px; }
+  .var-name { font-size: 14px; font-weight: 700; color: var(--text); margin: 0 0 4px; }
+  .var-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.55; margin: 0; }
+
+  .tip {
+    background: var(--accent-bg);
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    font-size: 13.5px;
+    color: var(--accent-text);
+    margin-top: 1.25rem;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    line-height: 1.6;
+  }
+
+  footer {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-tertiary);
+    text-align: center;
+  }
+
+  .foto{margin:0 0 1.5rem}.foto img{display:block;width:100%;height:auto;border-radius:var(--radius);border:1px solid var(--border)}.foto figcaption{font-size:12.5px;color:var(--text-tertiary);margin-top:6px}
+  @media (min-width: 540px) { .var-grid { grid-template-columns: 1fr 1fr; } }
+  @media print {
+    body { background: white; padding: 0; }
+    .ctrls-box { border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="back noprint" style="margin:0 0 1rem;font-size:15px"><a href="index.html" style="color:inherit;font-weight:600;text-decoration:none">← Alle Rezepte</a></p>
+
+  <header>
+    <h1>Focaccia mit Biga</h1>
+    <p class="subtitle">70 % des Mehls als Biga · 70 % Gesamthydration · Backblech</p>
+  </header>
+
+  <figure class="foto"><img src="bilder/focaccia.jpg" alt="Frisch gebackene Focaccia mit Oliven, Rosmarin und Meersalz auf dem Backblech" loading="lazy"><figcaption>Frisch gebackene Focaccia mit Oliven, Rosmarin und Meersalz</figcaption></figure>
+
+  <div class="ctrls-box">
+    <div class="ctrl-row">
+      <span class="ctrl-label">Anzahl Bleche (je ca. 28 × 32 cm)</span>
+      <div class="stepper">
+        <button onclick="changeCount(-1)" aria-label="Weniger Bleche">−</button>
+        <span class="stepper-val" id="count-out">1 Blech</span>
+        <button onclick="changeCount(1)" aria-label="Mehr Bleche">+</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="section-head">Biga <span class="badge">16–24 Std. vorher, kühl</span></p>
+  <div class="phase">
+    <p class="phase-title">Zutaten</p>
+    <div class="ing"><span class="ing-name">Weissmehl (550er)</span><span class="ing-amt" id="b-mehl">280 g</span></div>
+    <div class="ing"><span class="ing-name">Wasser (kalt, ca. 16°C)</span><span class="ing-amt" id="b-wasser">140 g</span></div>
+    <div class="ing"><span class="ing-name">Frischhefe</span><span class="ing-amt" id="b-hefe">1 g</span></div>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div class="step-text">Hefe im Wasser auflösen, Mehl einarbeiten, <strong>nur grob vermengen</strong>. Die Biga bleibt bewusst krümelig und klumpig (50 % Hydration).</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-text">Abgedeckt <strong>16–24 Std. im Kühlschrank</strong> (4–6°C) reifen lassen. Fertig, wenn die Oberfläche eingefallen wirkt und feine Bläschen zeigt.</div></div>
+    <div class="step" data-timer="60"><div class="step-num">3</div><div class="step-text"><strong>1 Std. vor Verarbeitung</strong> aus dem Kühlschrank nehmen und antemperieren lassen.</div></div>
+  </div>
+
+  <p class="section-head">Hauptteig <span class="badge">Tag des Backens</span></p>
+  <div class="phase">
+    <p class="phase-title">Zutaten</p>
+    <div class="ing"><span class="ing-name">Gesamte Biga</span><span class="ing-amt" id="h-biga">421 g</span></div>
+    <div class="ing"><span class="ing-name">Weissmehl (550er)</span><span class="ing-amt" id="h-mehl">120 g</span></div>
+    <div class="ing"><span class="ing-name">Wasser (kalt)</span><span class="ing-amt" id="h-wasser">140 g</span></div>
+    <div class="ing"><span class="ing-name">Olivenöl (im Teig)</span><span class="ing-amt" id="h-oel">20 g</span></div>
+    <div class="ing"><span class="ing-name">Salz</span><span class="ing-amt" id="h-salz">9 g</span></div>
+    <div class="ing"><span class="ing-name">Frischhefe (Restmenge)</span><span class="ing-amt" id="h-hefe">2 g</span></div>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div class="step-text">Biga in Stücken, Mehl, Hefe und <strong>¾ des Wassers</strong> in die Sunmix, langsam starten, das restliche Wasser <strong>nach und nach</strong> einarbeiten.</div></div>
+    <div class="step" data-timer="10"><div class="step-num">2</div><div class="step-text"><strong>8–10 Min. kneten</strong>, bis der Teig glänzt und sich vom Rand löst. Er bleibt weich und klebrig.</div></div>
+    <div class="step" data-timer="4"><div class="step-num">3</div><div class="step-text">Salz und Olivenöl einarbeiten, nochmals <strong>3–4 Min. kneten</strong>.</div></div>
+    <div class="step" data-timer="60" data-sig="20,40" data-signame="Stretch &amp; Fold" data-sigmsg="Jetzt Stretch &amp; Fold"><div class="step-num">4</div><div class="step-text"><strong>Stockgare 60 Min.</strong> in geölter Schüssel, abgedeckt. Alle 20 Min. <strong>Stretch &amp; Fold</strong> (3× total).</div></div>
+    <div class="step"><div class="step-num">5</div><div class="step-text">Backblech mit Backpapier auslegen und grosszügig mit <strong>Olivenöl</strong> einölen. Teig vorsichtig hineinkippen, mit geölten Händen wenden und sanft Richtung Ränder dehnen. Zieht er sich zurück, abdecken und 10 Min. entspannen lassen.</div></div>
+    <div class="step" data-timer="60" data-sig="f0.67" data-signame="Fingertest" data-sigmsg="Jetzt Fingertest machen" data-sigok="Geprüft"><div class="step-num">6</div><div class="step-text"><strong>Stückgare 45–60 Min.</strong> abgedeckt bei Raumtemperatur, bis der Teig das Blech füllt und deutlich aufgegangen ist.</div></div>
+  </div>
+
+  <p class="section-head">Belegen und Backen <span class="badge">Blech</span></p>
+  <div class="phase">
+    <p class="phase-title">Belag (pro Blech)</p>
+    <div class="ing"><span class="ing-name">Olivenöl zum Beträufeln</span><span class="ing-amt" id="t-oel">30 g</span></div>
+    <div class="ing"><span class="ing-name">Meersalzflocken</span><span class="ing-amt">1–2 TL</span></div>
+    <div class="ing"><span class="ing-name">Rosmarin, Oliven (entsteint, in Ringen)</span><span class="ing-amt">nach Belieben</span></div>
+  </div>
+  <div class="phase">
+    <p class="phase-title">Parameter</p>
+    <div class="ing"><span class="ing-name">Temperatur</span><span class="ing-amt">230°C Ober-/Unterhitze</span></div>
+    <div class="ing"><span class="ing-name">Schiene</span><span class="ing-amt">unteres Drittel</span></div>
+    <div class="ing"><span class="ing-name">Backzeit</span><span class="ing-amt">20–25 Min.</span></div>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div class="step-text">Ofen auf 230°C vorheizen. Den Teig mit <strong>geölten Fingern</strong> bis auf den Boden eindrücken (Dellen), dann reichlich Olivenöl darüberträufeln, sodass sich Pfützen in den Dellen sammeln.</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-text">Rosmarin und Oliven in die Dellen drücken, mit Meersalzflocken bestreuen.</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-text">Auf der unteren Schiene <strong>20–25 Min.</strong> backen, bis die Oberfläche goldbraun ist und der Boden knusprig.</div></div>
+    <div class="step" data-timer="15"><div class="step-num">4</div><div class="step-text">Sofort aus der Form auf ein Gitter heben und <strong>mind. 15 Min. auskühlen</strong> lassen. So bleibt der Boden knusprig.</div></div>
+  </div>
+
+  <p class="section-head">Varianten</p>
+  <div class="var-grid">
+    <div class="var-card"><p class="var-tag">Klassisch</p><p class="var-name">Rosmarin und Meersalz</p><p class="var-desc">Nur Olivenöl, frischer Rosmarin und grobes Salz. Die Referenz.</p></div>
+    <div class="var-card"><p class="var-tag">Mediterran</p><p class="var-name">Oliven und Rosmarin</p><p class="var-desc">Ca. 100 g entsteinte grüne und schwarze Oliven in Ringen in die Dellen drücken, dazu Rosmarin.</p></div>
+    <div class="var-card"><p class="var-tag">Frisch</p><p class="var-name">Cherrytomaten</p><p class="var-desc">150 g halbierte Cherrytomaten mit der Schnittseite nach oben eindrücken, dazu Oregano und Salz.</p></div>
+    <div class="var-card"><p class="var-tag">Würzig</p><p class="var-name">Zwiebel und Thymian</p><p class="var-desc">1 rote Zwiebel in dünnen Ringen und Thymian, dazu etwas Pfeffer.</p></div>
+  </div>
+
+  <div class="tip"><strong>Wichtigster Punkt:</strong> Reichlich Olivenöl im Blech und in den Dellen. Es macht den Boden knusprig und die Oberfläche goldbraun. Die Dellen erst kurz vor dem Backen eindrücken, damit sich der Teig nicht wieder zusammenzieht.</div>
+
+  <footer>Focaccia mit Biga — zum Drucken oder offline Nachschlagen</footer>
+
+</div>
+
+<script>
+const base = {
+  bMehl: 280, bWasser: 140, bHefe: 1,
+  hBiga: 421, hMehl: 120, hWasser: 140, hOel: 20, hSalz: 9, hHefe: 2,
+  tOel: 30
+};
+const baseCount = 1;
+let state = { count: 1 };
+
+function fmt(val) {
+  if (val < 1) return (Math.round(val * 10) / 10) + ' g';
+  return Math.round(val) + ' g';
+}
+
+function changeCount(delta) {
+  const next = state.count + delta;
+  if (next < 1 || next > 4) return;
+  state.count = next;
+  render();
+}
+
+function render() {
+  const count = state.count;
+  const r = count / baseCount;
+  document.getElementById('count-out').textContent = count + (count === 1 ? ' Blech' : ' Bleche');
+  const set = (id, v) => document.getElementById(id).textContent = fmt(v * r);
+  set('b-mehl', base.bMehl); set('b-wasser', base.bWasser); set('b-hefe', base.bHefe);
+  set('h-biga', base.hBiga); set('h-mehl', base.hMehl); set('h-wasser', base.hWasser);
+  set('h-oel', base.hOel); set('h-salz', base.hSalz); set('h-hefe', base.hHefe); set('t-oel', base.tOel);
+}
+
+render();
+</script>
+<style>
+.rt-box{--rt-acc:var(--accent,#a4491f);--rt-sub:var(--text-secondary,var(--ink-soft,#666));display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.rt-zeit{font-variant-numeric:tabular-nums;font-size:1.15rem;font-weight:600;min-width:5em}
+.rt-zeit.ab{color:var(--rt-acc)}
+.rt-box button{font:inherit;font-size:.9rem;border:1px solid var(--rt-acc);background:transparent;color:var(--rt-acc);border-radius:8px;padding:5px 12px;cursor:pointer}
+.rt-box button.rt-voll{background:var(--rt-acc);color:var(--card,var(--surface,#fff))}
+.rt-box button:focus-visible{outline:3px solid var(--rt-acc);outline-offset:2px}
+.rt-hint{flex-basis:100%;font-size:.85rem;color:var(--rt-sub)}
+.rt-hint.jetzt{color:var(--rt-acc);font-weight:700}
+@media print{.rt-box{display:none}}
+</style>
+<script>
+(function(){
+  const pad=x=>String(x).padStart(2,'0');
+  const mm=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':'+pad(m):m)+':'+pad(s%60);};
+  let ctx=null, lock=null, aktiv=0;
+  function piep(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    [0,.35,.7].forEach(t=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;o.connect(g);g.connect(ctx.destination);
+      g.gain.setValueAtTime(.2,ctx.currentTime+t);o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.2);});}catch(e){}
+    if(navigator.vibrate)navigator.vibrate([300,150,300]);}
+  async function wach(){try{ if(aktiv>0&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null;});}
+    if(aktiv===0&&lock){await lock.release();lock=null;} }catch(e){}}
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wach();});
+  function attach(el){
+    if(el._rt) return; el._rt=true;
+    const ziel=el.querySelector('.step-text')||el;
+    const box=document.createElement('div'); box.className='rt-box';
+    box.innerHTML='<span class="rt-zeit"></span><button class="rt-voll">Start</button><button>Zurück</button><span class="rt-hint"></span>';
+    ziel.appendChild(box);
+    const z=box.querySelector('.rt-zeit'), [bs,br]=box.querySelectorAll('button'), sh=box.querySelector('.rt-hint');
+    let tot=null, ende=null, rest=0, iv=null, sigs=[]; el._state=()=>({tot,rest:iv?(ende-Date.now())/1000:rest,run:!!iv,sigs});
+    const dur=()=>(+el.dataset.timer||0)*60;
+    const mkSig=t=>(el.dataset.sig||'').split(',').filter(Boolean).map(x=>x[0]==='f'?t*parseFloat(x.slice(1)):+x*60).filter(a=>a>0&&a<t).map(a=>({at:a,done:false}));
+    const msg=()=>el.dataset.sigmsg||'Jetzt dehnen und falten';
+    function stopp(){ if(iv){clearInterval(iv);iv=null;aktiv--;wach();} }
+    function reset(){ if(iv) return; tot=null; rest=dur(); z.textContent=mm(rest); z.classList.remove('ab'); bs.textContent='Start'; sh.textContent=''; sh.classList.remove('jetzt'); }
+    el._rtReset=reset;
+    function tick(){ rest=(ende-Date.now())/1000; z.textContent=mm(rest);
+      const elp=tot-rest; sigs.forEach(x=>{ if(!x.done&&elp>=x.at){ x.done=true; sh.textContent=msg(); sh.classList.add('jetzt'); piep(); } });
+      if(rest<=0){ stopp(); tot=null; rest=dur(); z.classList.add('ab'); z.textContent='Fertig'; bs.textContent='Start';
+        sh.textContent=el.dataset.endmsg||''; sh.classList.toggle('jetzt',!!el.dataset.endmsg); piep(); } }
+    bs.onclick=()=>{
+      if(iv){ rest=(ende-Date.now())/1000; stopp(); bs.textContent='Weiter'; return; }
+      if(tot===null){ tot=rest>0?rest:dur(); rest=tot; sigs=mkSig(tot); sh.classList.remove('jetzt');
+        sh.textContent=sigs.length?'Signal zum '+(el.dataset.signame||'Dehnen und Falten')+' nach '+sigs.map(x=>mm(x.at)).join(', '):''; }
+      z.classList.remove('ab'); ende=Date.now()+rest*1000; iv=setInterval(tick,500); aktiv++; wach(); tick(); bs.textContent='Pause';
+      try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();}catch(e){} };
+    br.onclick=()=>{ stopp(); tot=null; reset(); };
+    reset();
+  }
+  window.rtAttach=attach;
+  document.querySelectorAll('[data-timer]').forEach(attach);
+})();
+</script>
+<style>
+.segs{--s-acc:var(--olive,var(--accent,#5b6b3a));--s-warn:var(--kruste,var(--accent,#a4491f));--s-line:var(--leinen,var(--border,#ddd));
+  flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px;margin-top:6px}
+.seg{border:1px solid var(--s-line);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.seg-lab{font-size:.78rem;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg-zeit{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.05rem}
+.seg.zukunft{opacity:.45;background:var(--s-line)}
+.seg.aktiv{border:2px solid var(--s-acc);padding:5px 7px}
+.seg.aktiv .seg-zeit{color:var(--s-acc)}
+.seg.erledigt{opacity:.6}
+.seg.faellig{border:2px solid var(--s-warn);padding:5px 7px}
+.seg.faellig .seg-zeit,.seg.faellig .seg-lab{color:var(--s-warn);opacity:1}
+.seg-ok{font:inherit;font-size:.8rem;margin-top:3px;padding:3px 8px;border-radius:6px;border:1px solid var(--s-warn);background:var(--s-warn);color:#fff;cursor:pointer;align-self:flex-start}
+@media print{.segs{display:none}}
+</style>
+<script>
+(function(){
+  const pad=x=>String(x).padStart(2,'0');
+  const mm=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':'+pad(m):m)+':'+pad(s%60);};
+  function bauen(el,st){
+    let bar=el._segbar; const key=st.tot+'|'+st.sigs.map(x=>x.at).join(',');
+    if(bar&&bar._key===key) return bar;
+    if(bar) bar.remove();
+    const box=el.querySelector('.timer,.rt-box'); if(!box) return null;
+    bar=document.createElement('div'); bar.className='segs'; bar._key=key; el._ack=new Set();
+    const b=[0,...st.sigs.map(x=>x.at),st.tot]; bar._b=b;
+    const n=(el.dataset.signame||'Falten').replace('Dehnen und Falten','Falten'), k=b.length-2;
+    for(let i=0;i<b.length-1;i++){
+      const s=document.createElement('div'); s.className='seg';
+      const lab=i<k?(k>1?'bis '+(i+1)+'. '+n:'bis '+n):'bis Ende';
+      s.innerHTML='<span class="seg-lab"></span><span class="seg-zeit"></span>'+(i<k?'<button type="button" class="seg-ok" hidden>'+(el.dataset.sigok||'Gefaltet')+'</button>':'');
+      s.querySelector('.seg-lab').textContent=lab; s._lab=lab;
+      const ok=s.querySelector('.seg-ok'); if(ok) ok.addEventListener('click',()=>{el._ack.add(i);zeichne(el);});
+      bar.appendChild(s);
+    }
+    box.appendChild(bar); el._segbar=bar; return bar;
+  }
+  function zeichne(el){
+    const st=el._state&&el._state();
+    if(!st||st.tot===null||!st.sigs||!st.sigs.length){ if(el._segbar){el._segbar.remove();el._segbar=null;} return; }
+    const bar=bauen(el,st); if(!bar) return;
+    const b=bar._b, k=b.length-2, e=st.tot-st.rest;
+    [...bar.children].forEach((s,i)=>{
+      const z=s.querySelector('.seg-zeit'), ok=s.querySelector('.seg-ok'), lab=s.querySelector('.seg-lab');
+      s.className='seg'; lab.textContent=s._lab; if(ok) ok.hidden=true;
+      if(e<b[i]){ s.classList.add('zukunft'); z.textContent=mm(b[i+1]-b[i]); }
+      else if(e<b[i+1]){ s.classList.add('aktiv'); z.textContent=mm(b[i+1]-e); }
+      else if(i<k&&!el._ack.has(i)){ s.classList.add('faellig'); lab.textContent='fällig seit'; z.textContent=mm(e-b[i+1]); if(ok) ok.hidden=false; }
+      else { s.classList.add('erledigt'); z.textContent='✓'; }
+    });
+  }
+  setInterval(()=>document.querySelectorAll('#schritte>li, [data-timer]').forEach(el=>{ if(el._state) zeichne(el); }),500);
+})();
+</script>
+</body>
+</html>
