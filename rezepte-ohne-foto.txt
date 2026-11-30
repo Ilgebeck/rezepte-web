@@ -20,9 +20,7 @@ Burger Buns
 Ciabatta mit Biga
 Cinnamon Rolls
 Fladenbrot mit Poolish
-Hot-Dog-Brötchen
 Kartoffelbrot
-Kürbisbrot und Kürbiszopf
 Maisbrot
 Nussbrot
 Pan de Cristal
@@ -30,7 +28,6 @@ Panettone
 Pumpabröd und Pumpafläta
 Roggenbrot
 Ruchbrot (Fondue)
-Gefüllte Tomaten mit Linsen und Ricotta
 Linsen mit Räucherlachs
 Linsen-Tabouleh
 Randen-Feta-Herzchen
