@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bürli mit Poolish</title>
+<style>
+:root{
+  --mehl:#F6F6F3; --papier:#FFFFFF; --tinte:#22272A; --grau:#6B7075;
+  --leinen:#DEDAD0; --olive:#55663A; --kruste:#9A5B2E; --olive-hell:#E8ECDF;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --mehl:#1C1F21; --papier:#25292C; --tinte:#ECEBE6; --grau:#A3A7AA;
+    --leinen:#3A3F42; --olive:#A7BB84; --kruste:#D39A6C; --olive-hell:#2E3528;
+  }
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--mehl);color:var(--tinte);
+  font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 18px 64px}
+h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600;line-height:1.15}
+h1{font-size:2.4rem;margin:8px 0 4px;letter-spacing:-.01em}
+.sub{color:var(--grau);margin:0 0 28px}
+h2{font-size:1.45rem;margin:40px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--kruste);
+  break-after:avoid;page-break-after:avoid}
+.panel{background:var(--papier);border:1px solid var(--leinen);border-radius:10px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:block;font-size:.85rem;color:var(--grau);margin-bottom:4px}
+input,select,button{font:inherit;color:inherit}
+input[type=datetime-local],input[type=number],select{width:100%;padding:8px 10px;border:1px solid var(--leinen);border-radius:8px;background:var(--mehl)}
+.regler{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.regler label{margin:0;min-width:5.5em}
+.rwrap{flex:1;position:relative;padding-bottom:0}
+.rwrap.mit-ticks{padding-bottom:26px}
+.regler:has(.mit-ticks){align-items:flex-start}
+.regler:has(.mit-ticks)>label,.regler:has(.mit-ticks)>output{line-height:28px}
+.regler.breit{flex-wrap:wrap;row-gap:4px}
+.regler.breit label{flex:1}
+.regler.breit .rwrap{order:3;flex-basis:100%}
+.regler input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:transparent;display:block;--f:0}
+.regler input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--olive) calc(12px + var(--f)*(100% - 24px)),var(--leinen) calc(12px + var(--f)*(100% - 24px)))}
+.regler input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--olive);border:3px solid var(--papier);box-shadow:0 0 0 1px var(--olive)}
+.regler input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--leinen)}
+.regler input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--olive)}
+.regler input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--olive);border:3px solid var(--papier);box-shadow:0 0 0 1px var(--olive)}
+.ticks{position:absolute;left:12px;right:12px;top:24px;height:24px;pointer-events:none}
+.ticks i{position:absolute;top:0;width:1px;background:var(--grau);transform:translateX(-.5px)}
+.ticks i.gross{height:9px;width:2px;transform:translateX(-1px)}
+.ticks i.klein{height:5px;opacity:.7}
+.ticks span{position:absolute;top:11px;font-size:.72rem;color:var(--grau);transform:translateX(-50%);white-space:nowrap}
+.regler output{font-weight:600;font-variant-numeric:tabular-nums;min-width:4.4em;text-align:right}
+.kennz{margin:10px 0 0;font-size:.9rem;color:var(--grau)}
+.check{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--grau);margin-top:10px}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 4px;border-bottom:1px solid var(--leinen);vertical-align:top}
+td.menge{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;width:6.5em}
+tr.gruppe td{border:none;padding-top:18px;font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:1.05rem;color:var(--kruste)}
+tr.erledigt td{color:var(--grau);text-decoration:line-through}
+td.cb{width:32px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--olive);flex:none}
+.plan td:first-child{font-variant-numeric:tabular-nums;white-space:nowrap;width:9.5em;color:var(--olive);font-weight:600}
+ol.schritte{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.schritte>li{counter-increment:s;position:relative;padding:14px 0 14px 46px;border-bottom:1px solid var(--leinen);
+  break-inside:avoid;page-break-inside:avoid}
+ol.schritte>li::before{content:counter(s);position:absolute;left:0;top:12px;width:32px;height:32px;border-radius:50%;
+  background:var(--olive-hell);color:var(--olive);font-weight:700;display:grid;place-items:center}
+ol.schritte>li.fertig{opacity:.55}
+.st{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.st h3{margin:0 0 4px;font-size:1.05rem}
+ol.schritte p{margin:0}
+.timer{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.zeit{font-variant-numeric:tabular-nums;font-size:1.25rem;font-weight:600;min-width:5.2em}
+.zeit.ab{color:var(--kruste)}
+.sighint{flex-basis:100%;font-size:.9rem;color:var(--grau)}
+.sighint.jetzt{color:var(--kruste);font-weight:700}
+button{border:1px solid var(--olive);background:transparent;color:var(--olive);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.voll{background:var(--olive);color:var(--papier)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--kruste);outline-offset:2px}
+.hinweis{background:var(--olive-hell);border-radius:10px;padding:14px 16px;margin-top:14px;break-inside:avoid;page-break-inside:avoid}
+.hinweis p{margin:.3em 0}
+.leiste{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+@media print{
+  body{background:#fff;color:#000;font-size:11pt}
+  main{padding:0}
+  .leiste,.timer,.noprint{display:none}
+  .panel{border:none;padding:0}
+  h2{break-after:avoid;page-break-after:avoid}
+  h2+*{break-before:avoid;page-break-before:avoid}
+  tr,.regler{break-inside:avoid;page-break-inside:avoid}
+}
+
+.varianten{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:6px 0 4px}
+button.var{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--leinen);background:var(--mehl);color:var(--tinte);border-radius:10px}
+button.var b{font-size:.98rem}
+button.var span{font-size:.8rem;color:var(--grau)}
+button.var.on{border:2px solid var(--olive);background:var(--olive-hell);padding:9px 11px}
+button.var.on b{color:var(--olive)}
+</style>
+</head>
+<body>
+<main>
+<p class="back noprint" style="margin:0 0 1rem;font-size:15px"><a href="index.html" style="color:inherit;font-weight:600;text-decoration:none">← Alle Rezepte</a></p>
+
+<h1>Bürli mit Poolish</h1>
+<p class="sub">Schweizer Zupf-Brötchen mit knuspriger Kruste und luftiger Krume. 20 % Poolish, 70 % Wasser, dicht an dicht gebacken. Dazu fünf Varianten.</p>
+
+<section>
+<h2>Teig berechnen</h2>
+<div class="panel">
+  <label style="margin-bottom:6px">Variante</label>
+  <div class="varianten" id="varianten" role="radiogroup" aria-label="Variante">
+    <button type="button" class="var on" role="radio" aria-checked="true" data-var="klassisch"><b>Klassisch</b><span>Weissmehl</span></button>
+    <button type="button" class="var" role="radio" aria-checked="false" data-var="ruch"><b>Ruchbürli</b><span>35 % Ruchmehl</span></button>
+    <button type="button" class="var" role="radio" aria-checked="false" data-var="dinkel"><b>Dinkelbürli</b><span>40 % Dinkelweissmehl</span></button>
+    <button type="button" class="var" role="radio" aria-checked="false" data-var="koerner"><b>Körnerbürli</b><span>mit Brühstück</span></button>
+    <button type="button" class="var" role="radio" aria-checked="false" data-var="kaese"><b>Käsebürli</b><span>Gruyère</span></button>
+    <button type="button" class="var" role="radio" aria-checked="false" data-var="mohn"><b>Mohn / Sesam</b><span>bestreut</span></button>
+  </div>
+  <p class="kennz" id="vh" style="margin:6px 0 16px"></p>
+  <div class="regler breit"><label for="m">Anzahl Bürli</label><div class="rwrap mit-ticks"><input id="m" type="range" min="6" max="48" step="2" value="12"><div class="ticks" id="mticks" aria-hidden="true"></div></div><output id="mo"></output></div>
+  <div class="grid">
+    <div><label for="sz">Gewicht pro Bürli</label>
+      <select id="sz"><option value="60">ca. 60 g</option><option value="70" selected>ca. 70 g</option><option value="80">ca. 80 g</option></select></div>
+    <div><label>Ergibt</label><div id="erg" style="font-weight:600;padding-top:8px"></div></div>
+  </div>
+  <div class="regler" style="margin-top:14px"><label for="rt">Küche</label><div class="rwrap"><input id="rt" type="range" min="18" max="25" step="0.5" value="21"></div><output id="rto"></output></div>
+  <p class="kennz" id="rth" style="margin-top:-8px"></p>
+  <div class="check noprint"><input type="checkbox" id="cube"><span>Gekühltes Wasser aus dem Quooker CUBE</span></div>
+  <div class="grid noprint" style="margin-top:12px">
+    <div><label for="kw">Quooker CUBE (°C)</label><input id="kw" type="number" min="3" max="15" step="1" value="7"></div>
+    <div><label for="lw">Wasser Leitung (°C)</label><input id="lw" type="number" min="3" max="25" step="1" value="10"></div>
+  </div>
+  <p class="kennz" id="kennz"></p>
+</div>
+</section>
+
+<section>
+<h2>Zeitplan</h2>
+<div class="panel">
+  <div class="grid">
+    <div><label for="bk">Einschiessen am</label><input id="bk" type="datetime-local"></div>
+    <div><label for="pd">Poolish-Dauer</label>
+      <select id="pd"><option value="16" selected>16 Std.</option><option value="20">20 Std.</option><option value="24">24 Std.</option></select></div>
+  </div>
+  <div class="grid noprint" style="margin-top:12px">
+    <div><label for="tm">Teigtemperatur gemessen (°C)</label><input id="tm" type="number" min="12" max="32" step="0.5" placeholder="nach dem Kneten"></div>
+  </div>
+  <p class="kennz" id="dth"></p>
+  <table class="plan" style="margin-top:12px"><tbody id="plan"></tbody></table>
+</div>
+</section>
+
+<section>
+<h2>Zutaten</h2>
+<div class="panel">
+<table id="zutaten"><tbody>
+  <tr class="gruppe"><td colspan="3">Poolish</td></tr>
+  <tr><td class="cb"><input type="checkbox"></td><td>Weissmehl (Type 550)</td><td class="menge" data-k="pM"></td></tr>
+  <tr><td class="cb"><input type="checkbox"></td><td>Wasser, Leitung (nicht gekühlt)</td><td class="menge" data-k="pW"></td></tr>
+  <tr><td class="cb"><input type="checkbox"></td><td>Frischhefe</td><td class="menge" data-k="pH"></td></tr>
+  <tr class="gruppe" data-v="koerner"><td colspan="3">Brühstück (am Vortag oder zusammen mit dem Poolish)</td></tr>
+  <tr data-v="koerner"><td class="cb"><input type="checkbox"></td><td>Körner gemischt (Sonnenblumenkerne, Leinsamen, Sesam, Kürbiskerne)</td><td class="menge" data-k="ko"></td></tr>
+  <tr data-v="koerner"><td class="cb"><input type="checkbox"></td><td>Wasser, kochend</td><td class="menge" data-k="kw2"></td></tr>
+  <tr class="gruppe"><td colspan="3">Hauptteig</td></tr>
+  <tr><td class="cb"><input type="checkbox"></td><td>Weissmehl (Type 550)</td><td class="menge" data-k="hM"></td></tr>
+  <tr data-v="ruch"><td class="cb"><input type="checkbox"></td><td>Ruchmehl</td><td class="menge" data-k="rM"></td></tr>
+  <tr data-v="dinkel"><td class="cb"><input type="checkbox"></td><td>Dinkelweissmehl (Type 630)</td><td class="menge" data-k="dM"></td></tr>
+  <tr><td class="cb"><input type="checkbox"></td><td>Wasser, <span data-k="wq"></span></td><td class="menge" data-k="hW"></td></tr>
+  <tr><td class="cb"><input type="checkbox"></td><td>Frischhefe</td><td class="menge" data-k="hH"></td></tr>
+  <tr><td class="cb"><input type="checkbox"></td><td>Salz</td><td class="menge" data-k="sa"></td></tr>
+  <tr data-v="kaese"><td class="cb"><input type="checkbox"></td><td>Gruyère oder Bergkäse, gerieben</td><td class="menge" data-k="ka"></td></tr>
+  <tr class="gruppe" data-v="kaese,mohn"><td colspan="3">Zum Bestreuen</td></tr>
+  <tr data-v="kaese"><td class="cb"><input type="checkbox"></td><td>Gruyère oder Bergkäse, gerieben</td><td class="menge" data-k="kt"></td></tr>
+  <tr data-v="mohn"><td class="cb"><input type="checkbox"></td><td>Mohn oder Sesam (oder gemischt)</td><td class="menge" data-k="top"></td></tr>
+</tbody></table>
+</div>
+</section>
+
+<section>
+<h2>Schritte</h2>
+<ol class="schritte" id="schritte">
+  <li data-t="0"><div class="st"><h3>Poolish ansetzen</h3><input type="checkbox" aria-label="Schritt erledigt"></div>
+    <p><span data-k="pM"></span> Mehl, <span data-k="pW"></span> Leitungswasser und <span data-k="pH"></span> Hefe glatt verrühren (die Hefe vorher in einem Teil des Wassers auflösen). Abgedeckt in der Küche stehen lassen, bis die Oberfläche voller Blasen ist und leicht einsinkt.</p></li>
+  <li data-t="0" data-v="koerner"><div class="st"><h3>Brühstück ansetzen</h3><input type="checkbox" aria-label="Schritt erledigt"></div>
+    <p><span data-k="ko"></span> Körner mit <span data-k="kw2"></span> kochendem Wasser übergiessen, abdecken und bis zum Kneten vollständig auskühlen lassen.</p></li>
+  <li data-t="4"><div class="st"><h3>Kneten, Phase 1</h3><input type="checkbox" aria-label="Schritt erledigt"></div>
+    <p>Poolish, <span data-k="hM"></span> Weissmehl<span data-v="ruch">, <span data-k="rM"></span> Ruchmehl</span><span data-v="dinkel">, <span data-k="dM"></span> Dinkelweissmehl</span>, <span data-k="hH"></span> Hefe und <span data-k="hW"></span> Wasser (<span data-k="wq"></span>) 4 Min. langsam kneten, bis alles verbunden ist.</p></li>
+  <li data-t="6"><div class="st"><h3>Kneten, Phase 2</h3><input type="checkbox" aria-label="Schritt erledigt"></div>
+    <p><span data-k="sa"></span> Salz zugeben und <span data-v="dinkel">nur ca. 4 Min.</span><span data-v="klassisch,ruch,koerner,kaese,mohn">5–6 Min.</span> schnell kneten, bis der Teig glatt und elastisch, aber noch leicht klebrig ist (Fensterprobe).<span data-v="koerner"> Zuletzt das ausgekühlte Brühstück 1–2 Min. langsam unterkneten.</span><span data-v="kaese"> Zuletzt <span data-k="ka"></span> geriebenen Käse 1 Min. langsam unterkneten.</span> Erwartete Teigtemperatur ca. <span data-k="dt"></span>. Nach dem Kneten messen und hier eintragen; Stockgare und Zeitplan passen sich an.</p></li>
+  <li data-t="stock" data-sig="half"><div class="st"><h3>Stockgare</h3><input type="checkbox" aria-label="Schritt erledigt"></div>
+    <p>Ca. <span data-k="stock"></span> abgedeckt in der Küche (<span data-k="rt"></span>), nach der Hälfte einmal dehnen und falten. Der Teig soll gut sichtbar aufgegangen sein und Blasen zeigen; lieber nach Teig als nach Uhr.</p></li>
+  <li data-t="10"><div class="st"><h3>Teilen und vorformen</h3><input type="checkbox" aria-label="Schritt erledigt"></div>
+    <p>Auf wenig Mehl in <span data-k="n"></span> Stücke à ca. <span data-k="g"></span> teilen, locker rundwirken und 10 Min. entspannen lassen.</p></li>
+  <li data-t="stueck" data-sig="f0.67" data-signame="Fingertest" data-sigmsg="Jetzt Fingertest machen" data-sigok="Geprüft"><div class="st"><h3>Formen und Stückgare</h3><input type="checkbox" aria-label="Schritt erledigt"></div>
+    <p>Straff rundwirken, die Oberseite in wenig Mehl wälzen und dicht an dicht mit ca. 1 cm Abstand auf eine gelochte Silikonmatte setzen (<span data-k="pb"></span> pro Blech). Beim Aufgehen wachsen sie zusammen, so entstehen die typischen Zupf-Bürli.<span data-v="mohn"> Kurz vor dem Einschiessen die Oberseite mit Wasser bestreichen und mit Mohn oder Sesam (<span data-k="top"></span>) bestreuen.</span><span data-v="kaese"> Kurz vor dem Einschiessen mit <span data-k="kt"></span> Käse bestreuen.</span> Ca. <span data-k="stueck"></span> abgedeckt gehen lassen. Ofen mit Klimagaren auf 230 °C Umluft vorheizen.</p></li>
+  <li data-t="bake" data-sig="12" data-signame="Dampf ablassen" data-sigmsg="Jetzt Dampf ablassen und auf 210 °C umstellen" data-sigok="Erledigt"><div class="st"><h3>Backen</h3><input type="checkbox" aria-label="Schritt erledigt"></div>
+    <p>Einschiessen und sofort einen Dampfstoss geben, nach 3 Min. einen zweiten. Nach 12 Min. den Dampf ablassen und auf 210 °C reduzieren. Total ca. <span data-k="bz"></span>, bis die Bürli tief goldbraun sind. Lieber einen Hauch dunkler als zu hell, das gibt die knackige Kruste. <span data-k="blnote"></span></p></li>
+  <li data-t="5"><div class="st"><h3>Nachbacken</h3><input type="checkbox" aria-label="Schritt erledigt"></div>
+    <p>Ofen ausschalten und die Bürli bei leicht geöffneter Tür (Holzlöffel einklemmen) noch 5 Min. im Ofen lassen. So trocknet die Kruste durch und wird rösch. Danach sofort aufs Gitter.</p></li>
+  <li data-t="30"><div class="st"><h3>Auskühlen</h3><input type="checkbox" aria-label="Schritt erledigt"></div>
+    <p>Mindestens 30 Min. auf dem Gitter. Die Kruste knistert beim Abkühlen. Zum Servieren die Bürli auseinanderzupfen.</p></li>
+</ol>
+
+<div class="hinweis">
+  <p><strong>Für die knackige Kruste</strong></p>
+  <p>Hohe Anfangshitze mit Dampf (Teig kann sich entfalten, die Kruste wird dünn und glasig), Dampf rechtzeitig ablassen (sonst bleibt die Kruste zäh), kräftig ausbacken und bei offener Tür nachtrocknen. Auf dem Gitter auskühlen, nie zugedeckt. Am nächsten Tag die Bürli 5 Min. bei 200 °C aufbacken: Die Kruste wird wieder rösch.</p>
+</div>
+<div class="hinweis">
+  <p><strong>Zur Temperaturanpassung</strong></p>
+  <p>Stückgare: ca. +9 % Zeit pro Grad Küche unter 24 °C. Stockgare: zusätzlich ca. +4,5 % pro Grad Teigtemperatur unter 25 °C. Poolish-Hefe: an Küchentemperatur und Poolish-Dauer angepasst (0,15 % des Poolish-Mehls bei 16 Std. und 20 °C). Erwartete Teigtemperatur: Bäckerformel mit Mehl, Poolish und Küche auf Raumtemperatur und ca. 12 °C Reibungswärme des Spiralkneters. Im Winter bei kühler Küche das Quooker-Häkchen weglassen und lauwarmes Wasser verwenden: Der Teig wird wärmer und geht schneller auf. Das sind Richtwerte; massgebend bleibt der Teig.</p>
+</div>
+</section>
+
+<div class="leiste noprint">
+  <button id="wach">Bildschirm wach halten</button>
+  <button id="reset">Häkchen zurücksetzen</button>
+  <button onclick="window.print()">Drucken</button>
+</div>
+</main>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const P={mehl:100,ph:0.03,hh:1.2,pshare:0.2};
+  const VAR={
+    klassisch:{W:70,S:2.0,ruch:0,dinkel:0,ko:0,ka:0,kt:0,top:0,bz:0,hint:'Nur Weissmehl, Wasser 70 %. Helle, knusprige Kruste, luftige Krume.'},
+    ruch:{W:73,S:2.0,ruch:35,dinkel:0,ko:0,ka:0,kt:0,top:0,bz:2,hint:'35 % Ruchmehl, Wasser 73 %. Dunkler, würziger, etwas dichtere Krume. Backzeit ca. 2 Min. länger.'},
+    dinkel:{W:68,S:2.0,ruch:0,dinkel:40,ko:0,ka:0,kt:0,top:0,bz:0,hint:'40 % Dinkelweissmehl, Wasser 68 %. Nussig und mild. Dinkelteig nicht übermässig kneten.'},
+    koerner:{W:68,S:2.0,ruch:0,dinkel:0,ko:12,ka:0,kt:0,top:0,bz:2,hint:'12 % Körner als Brühstück (zusätzlich 12 % kochendes Wasser), Wasser im Teig 68 %. Saftig, Backzeit ca. 2 Min. länger.'},
+    kaese:{W:68,S:1.8,ruch:0,dinkel:0,ko:0,ka:20,kt:4,top:0,bz:0,hint:'20 % geriebener Käse im Teig, 4 % zum Bestreuen, Salz 1,8 %. Der Käse bräunt schnell: Ofen im Auge behalten.'},
+    mohn:{W:70,S:2.0,ruch:0,dinkel:0,ko:0,ka:0,kt:0,top:2,bz:0,hint:'Klassischer Teig. Vor dem Backen mit Wasser bestreichen und mit Mohn oder Sesam (2 % vom Mehl) bestreuen.'}
+  };
+  let V='klassisch';
+  const BZ={60:18,70:20,80:22}, SAISON={4:22,5:23,6:24,7:24,8:24,9:23,10:22};
+  const g=x=>Math.round(x)+' g', g1=x=>(Math.round(x*10)/10).toLocaleString('de-CH',{minimumFractionDigits:1})+' g', g2=x=>(Math.round(x*100)/100).toLocaleString('de-CH',{minimumFractionDigits:2})+' g';
+  const pad=x=>String(x).padStart(2,'0'), M=60000, r5=x=>Math.round(x/5)*5;
+  const LW={12:8,1:8,2:8,3:8,4:10,11:10,5:12,10:12,6:15,7:15,8:15,9:15};
+  let manuellLW=false, manuell=false, D={stock:95,stueck:65,bake:20};
+
+  function saison(){const d=new Date($('#bk').value);return isNaN(d)?21:(SAISON[d.getMonth()+1]||21);}
+
+  function sichtbar(){
+    $$('[data-v]').forEach(e=>{ e.style.display=e.dataset.v.split(',').includes(V)?'':'none'; });
+    $$('#varianten .var').forEach(b=>{ const on=b.dataset.var===V; b.classList.toggle('on',on); b.setAttribute('aria-checked',on); });
+  }
+
+  function rechnen(){
+    const v=VAR[V];
+    if(!manuell) $('#rt').value=saison();
+    if(!manuellLW){const bd=new Date($('#bk').value);$('#lw').value=isNaN(bd)?10:LW[bd.getMonth()+1];}
+    const cube=$('#cube').checked;
+    const Tc=cube?Math.max(3,Math.min(15,+$('#kw').value||7)):Math.max(3,Math.min(25,+$('#lw').value||10));
+    $('#kw').closest('div').style.opacity=cube?1:.45; $('#lw').closest('div').style.opacity=cube?.45:1;
+    const n=+$('#m').value, sz=+$('#sz').value, T=+$('#rt').value, ph=+$('#pd').value;
+    const SUM=P.mehl+v.W+v.S+P.hh+P.ph+v.ko*2+v.ka;
+    const t=n*sz*1.02, f=t/SUM;
+    const dtCalc=(Tc+3*T+12)/4;
+    const tmv=parseFloat($('#tm').value), gemessen=!isNaN(tmv)&&tmv>=12&&tmv<=32;
+    const DT=gemessen?tmv:dtCalc;
+    const F=Math.pow(1.09,24-T), FT=Math.pow(1.045,25-DT);
+    D={stock:r5(60*F*FT),stueck:r5(50*F),bake:BZ[sz]+v.bz};
+    const DTs=(Math.round(DT*2)/2).toLocaleString('de-CH')+' °C';
+    $('#dth').textContent=(gemessen?'Gemessene Teigtemperatur '+DTs+', Stockgare danach berechnet.':'Erwartete Teigtemperatur ca. '+DTs+'.')
+      +(DT<21?' Recht kühl: Stockgare wird deutlich länger.':'')
+      +(DT>27?' Recht warm: Teig im Auge behalten.':'')
+      +(gemessen?'':' Für ca. 24 °C Teigtemperatur: Wasser auf ca. '+Math.round(Math.max(4,Math.min(40,96-3*T-12)))+' °C temperieren und oben als Wassertemperatur eintragen.');
+    const mehl=f*100, pM=mehl*P.pshare, rM=mehl*v.ruch/100, dM=mehl*v.dinkel/100, hM=mehl-pM-rM-dM;
+    const pHe=f*P.ph*Math.pow(1.09,20-T)*(16/ph);
+    const Ts=T.toLocaleString('de-CH')+' °C', bl=Math.ceil(n/12);
+    $('#mo').textContent=n+' Stück';
+    $('#rto').textContent=Ts;
+    $('#rth').textContent=manuell?'Manuell eingestellt':'Aus der Jahreszeit des Backdatums vorgeschlagen';
+    $('#vh').textContent=v.hint;
+    const val={pM:g(pM),pW:g(pM),pH:g2(pHe),hM:g(hM),rM:g(rM),dM:g(dM),hW:g(f*v.W-pM),hH:g1(f*P.hh),sa:g1(f*v.S),
+      ko:g(f*v.ko),kw2:g(f*v.ko),ka:g(f*v.ka),kt:g(f*v.kt),top:g(Math.max(5,f*v.top)),
+      n:n,g:g(t/n),pb:'max. 12 (3 × 4)',dt:DTs,wq:(cube?'Quooker CUBE gekühlt, ca. ':'Leitung, ca. ')+Tc+' °C',
+      bz:D.bake+' Min.',stock:D.stock+' Min.',stueck:D.stueck+' Min.',rt:Ts,
+      blnote:bl>1?'Für '+n+' Bürli braucht es '+bl+' Bleche: bei Umluft nach halber Zeit tauschen.':''};
+    $$('[data-k]').forEach(e=>{e.textContent=val[e.dataset.k]??''});
+    $('#erg').textContent=Math.round(t)+' g Teig, '+Math.round(mehl)+' g Mehl'+(bl>1?', '+bl+' Bleche':'');
+    $('#kennz').textContent=`Mehl total ${Math.round(mehl)} g, Poolish 20 % vom Mehl, Wasser im Teig ${v.W} %, Salz ${v.S.toLocaleString('de-CH')} %`;
+    sichtbar();
+    $$('#schritte>li').forEach(li=>li._reset&&li._reset());
+    plan();
+  }
+
+  function plan(){
+    const b=new Date($('#bk').value); if(isNaN(b)) return;
+    const kn=new Date(b-(D.stueck+10+10+D.stock+12)*M), ph=+$('#pd').value;
+    const f=d=>d.toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'numeric'})+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+    const rows=[[new Date(kn-ph*60*M),'Poolish ansetzen'+(V==='koerner'?', Brühstück ansetzen':'')],[kn,'Kneten beginnen'],
+      [new Date(+kn+(12+D.stock)*M),'Teilen und vorformen'],[new Date(b-(D.stueck+10)*M),'Formen'],[new Date(b-30*M),'Ofen vorheizen'],
+      [b,'Einschiessen'],[new Date(+b+(D.bake+35)*M),'Anschneiden ab']];
+    $('#plan').innerHTML=rows.map(([d,t])=>`<tr><td>${f(d)}</td><td>${t}</td></tr>`).join('');
+  }
+
+  // Timer
+  let ctx;
+  function piep(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    [0,.35,.7].forEach(t=>{const o=ctx.createOscillator(),gn=ctx.createGain();o.frequency.value=880;
+      o.connect(gn);gn.connect(ctx.destination);gn.gain.setValueAtTime(.2,ctx.currentTime+t);
+      o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.2)});}catch(e){}
+    if(navigator.vibrate)navigator.vibrate([300,150,300]);}
+  const mmss=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':'+pad(m):m)+':'+pad(s%60);};
+  const mkSig=(li,tot)=>{const g=li.dataset.sig;if(!g)return[];const at=g==='half'?[tot/2]:g.split(',').map(x=>x[0]==='f'?tot*parseFloat(x.slice(1)):+x*60);return at.filter(a=>a>0&&a<tot).map(a=>({at:a,done:false}));};
+
+  $$('#schritte>li').forEach(li=>{
+    const cb=li.querySelector('input'); cb.addEventListener('change',()=>li.classList.toggle('fertig',cb.checked));
+    if(li.dataset.t==='0') return;
+    const dur=()=>(isNaN(+li.dataset.t)?D[li.dataset.t]:+li.dataset.t)*60;
+    const box=document.createElement('div'); box.className='timer';
+    box.innerHTML='<span class="zeit"></span><button class="voll">Start</button><button>Zurück</button>';
+    li.appendChild(box);
+      const sh=document.createElement('span'); sh.className='sighint'; box.appendChild(sh); let sigs=[];
+      const sigCheck=()=>{ if(tot===null) return; const el=tot-rest; sigs.forEach(x=>{ if(!x.done&&el>=x.at){ x.done=true; sh.textContent=li.dataset.sigmsg||'Jetzt dehnen und falten'; sh.classList.add('jetzt'); piep(); } }); };
+    const z=box.querySelector('.zeit'), [bs,br]=box.querySelectorAll('button');
+    let tot=null, ende=null, rest=dur(), iv=null; li._state=()=>({tot,rest:iv?(ende-Date.now())/1000:rest,run:!!iv,sigs});
+    li._reset=()=>{ if(iv) return; rest=dur(); z.textContent=mmss(rest); z.classList.remove('ab'); bs.textContent='Start'; };
+    function tick(){rest=(ende-Date.now())/1000; z.textContent=mmss(rest); sigCheck();
+      if(rest<=0){clearInterval(iv);iv=null;rest=dur();tot=null;sh.textContent='';sh.classList.remove('jetzt');z.classList.add('ab');z.textContent='Fertig';bs.textContent='Start';piep();}}
+    bs.onclick=()=>{ if(iv){clearInterval(iv);iv=null;rest=(ende-Date.now())/1000;bs.textContent='Weiter';}
+      else{ z.classList.remove('ab'); if(tot===null){ tot=rest; sigs=mkSig(li,tot); sh.classList.remove('jetzt'); sh.textContent=sigs.length?'Signal zum '+(li.dataset.signame||'Dehnen und Falten')+' nach '+sigs.map(x=>mmss(x.at)).join(', '):''; } ende=Date.now()+rest*1000; iv=setInterval(tick,500); tick(); bs.textContent='Pause';
+        try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();}catch(e){} } };
+    br.onclick=()=>{clearInterval(iv);iv=null;tot=null;sh.textContent='';sh.classList.remove('jetzt');li._reset();};
+  });
+
+  $$('#zutaten input').forEach(cb=>cb.addEventListener('change',()=>cb.closest('tr').classList.toggle('erledigt',cb.checked)));
+  $('#reset').onclick=()=>$$('#zutaten input,#schritte input').forEach(cb=>{cb.checked=false;cb.dispatchEvent(new Event('change'))});
+
+  let lock=null;
+  $('#wach').onclick=async()=>{
+    try{ if(lock){await lock.release();lock=null;$('#wach').textContent='Bildschirm wach halten';return;}
+      lock=await navigator.wakeLock.request('screen'); $('#wach').textContent='Bildschirm bleibt wach';
+      lock.addEventListener('release',()=>{lock=null;$('#wach').textContent='Bildschirm wach halten';});
+    }catch(e){$('#wach').textContent='Wach halten nicht verfügbar';}
+  };
+
+  const d=new Date(Date.now()+(16*60+200)*M); d.setMinutes(d.getMinutes()<30?30:60,0,0);
+  $('#bk').value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  $('#cube').checked=saison()>=23;
+  $('#rt').addEventListener('input',()=>{manuell=true;rechnen();});
+  ['#kw','#tm'].forEach(x=>$(x).addEventListener('input',rechnen));
+  $('#cube').addEventListener('change',rechnen);
+  $('#lw').addEventListener('input',()=>{manuellLW=true;rechnen();});
+  ['#m','#sz','#bk','#pd'].forEach(s=>$(s).addEventListener('input',rechnen));
+  $$('#varianten .var').forEach(b=>b.addEventListener('click',()=>{V=b.dataset.var;rechnen();}));
+  rechnen();
+})();
+</script>
+<script>
+(function(){
+  const m=document.getElementById('m'), t=document.getElementById('mticks');
+  if(m&&t){ const lo=+m.min, hi=+m.max;
+    for(let v=lo; v<=hi; v+=6){ const p=(v-lo)/(hi-lo)*100, gross=(v%12===0)||v===lo;
+      const i=document.createElement('i'); i.className=gross?'gross':'klein'; i.style.left=p+'%'; t.appendChild(i);
+      if(gross){ const s=document.createElement('span'); s.textContent=v; s.style.left=p+'%'; t.appendChild(s); } } }
+  const fill=()=>document.querySelectorAll('.regler input[type=range]').forEach(r=>r.style.setProperty('--f',(r.value-r.min)/(r.max-r.min)));
+  document.addEventListener('input',fill); document.addEventListener('change',fill); fill();
+})();
+</script>
+<style>
+.zeitwahl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.zeitwahl input[type=date]{flex:1 1 150px}
+.zeitwahl-uhr{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.zeitwahl-uhr select{width:4.4em;flex:0 0 auto}
+.zeitwahl-sep{font-weight:600}
+.zeitwahl-suf{font-size:.9rem;opacity:.75}
+</style>
+<script>
+(function(){
+  const pad=x=>String(x).padStart(2,'0');
+  const sv=(document.documentElement.lang||'').startsWith('sv');
+  document.querySelectorAll('input[type=datetime-local]').forEach(inp=>{
+    const cs=getComputedStyle(inp);
+    const css={border:cs.border,borderRadius:cs.borderRadius,padding:cs.padding,backgroundColor:cs.backgroundColor,color:cs.color,font:cs.font,boxSizing:'border-box',minWidth:'0'};
+    const wrap=document.createElement('div'); wrap.className='zeitwahl';
+    const d=document.createElement('input'); d.type='date'; d.id=inp.id+'_d';
+    const row=document.createElement('div'); row.className='zeitwahl-uhr';
+    const h=document.createElement('select'), m=document.createElement('select');
+    h.setAttribute('aria-label',sv?'Timme':'Stunde'); m.setAttribute('aria-label',sv?'Minut':'Minute');
+    for(let i=0;i<24;i++) h.add(new Option(pad(i),pad(i)));
+    for(let i=0;i<60;i+=10) m.add(new Option(pad(i),pad(i)));
+    const sep=document.createElement('span'); sep.className='zeitwahl-sep'; sep.textContent=':';
+    row.append(h,sep,m);
+    if(!sv){ const suf=document.createElement('span'); suf.className='zeitwahl-suf'; suf.textContent='Uhr'; row.append(suf); }
+    wrap.append(d,row);
+    [d,h,m].forEach(e=>Object.assign(e.style,css)); h.style.paddingLeft=m.style.paddingLeft='8px'; h.style.paddingRight=m.style.paddingRight='4px';
+    const zelle=inp.parentElement; if(zelle&&zelle.parentElement&&/grid/.test(zelle.parentElement.className)) zelle.style.gridColumn='1 / -1';
+    inp.insertAdjacentElement('afterend',wrap); inp.type='hidden';
+    const lab=document.querySelector('label[for="'+inp.id+'"]'); if(lab) lab.htmlFor=d.id;
+    const fmt=t=>t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())+'T'+pad(t.getHours())+':'+pad(t.getMinutes());
+    function push(){ if(!d.value) return; inp.value=d.value+'T'+h.value+':'+m.value;
+      inp.dispatchEvent(new Event('input',{bubbles:true})); inp.dispatchEvent(new Event('change',{bubbles:true})); }
+    const t=new Date(inp.value);
+    if(!isNaN(t)){ const r=new Date(Math.round(t.getTime()/600000)*600000); const v=fmt(r);
+      d.value=v.slice(0,10); h.value=v.slice(11,13); m.value=v.slice(14,16);
+      if(v!==inp.value) push(); }
+    d.addEventListener('change',push); h.addEventListener('change',push); m.addEventListener('change',push);
+  });
+})();
+</script>
+<style>
+.tm-spiegel{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.tm-spiegel label{margin:0;font-size:.95rem;font-weight:600}
+.tm-spiegel input{width:7em}
+.tm-spiegel .tm-info{flex-basis:100%;font-size:.85rem;opacity:.8}
+</style>
+<script>
+(function(){
+  const tm=document.getElementById('tm'), ol=document.getElementById('schritte');
+  if(!tm||!ol) return;
+  const cs=getComputedStyle(tm);
+  const css={border:cs.border,borderRadius:cs.borderRadius,padding:cs.padding,backgroundColor:cs.backgroundColor,color:cs.color,font:cs.font,boxSizing:'border-box'};
+  const info=()=>{ const d=document.getElementById('dth'); const t=document.querySelector('.tm-spiegel .tm-info'); if(d&&t) t.textContent=d.textContent; };
+  function anhaengen(){
+    if(ol.querySelector('.tm-spiegel')) return;
+    const li=[...ol.children].filter(l=>/Teigtemperatur/.test((l.querySelector('p')||l).textContent)).pop();
+    if(!li) return;
+    const w=document.createElement('div'); w.className='tm-spiegel noprint';
+    w.innerHTML='<label for="tm2">Teigtemperatur gemessen (°C)</label><input id="tm2" type="number" min="12" max="34" step="0.5" inputmode="decimal" placeholder="z. B. 26"><span class="tm-info"></span>';
+    const p=li.querySelector('p'); (p||li).insertAdjacentElement(p?'afterend':'beforeend',w);
+    const t2=w.querySelector('input'); Object.assign(t2.style,css); t2.value=tm.value;
+    t2.addEventListener('input',()=>{ tm.value=t2.value; tm.dispatchEvent(new Event('input',{bubbles:true})); tm.dispatchEvent(new Event('change',{bubbles:true})); info(); });
+    info();
+  }
+  tm.addEventListener('input',()=>{ const t2=document.getElementById('tm2'); if(t2&&document.activeElement!==t2) t2.value=tm.value; info(); });
+  new MutationObserver(anhaengen).observe(ol,{childList:true});
+  anhaengen();
+  const dthEl=document.getElementById('dth'); if(dthEl) new MutationObserver(info).observe(dthEl,{childList:true,characterData:true,subtree:true});
+})();
+</script>
+<script>
+(function(){
+  const r=document.getElementById('rt'); if(!r||r.type!=='range') return;
+  const w=r.closest('.rwrap'); if(!w||w.querySelector('.ticks')) return;
+  w.classList.add('mit-ticks');
+  const t=document.createElement('div'); t.className='ticks'; t.setAttribute('aria-hidden','true'); w.appendChild(t);
+  const lo=+r.min, hi=+r.max;
+  for(let v=Math.ceil(lo); v<=hi; v++){
+    const p=(v-lo)/(hi-lo)*100;
+    const i=document.createElement('i'); i.className='klein'; i.style.left=p+'%'; t.appendChild(i);
+    if(v%2===0){ const s=document.createElement('span'); s.textContent=v+'°'; s.style.left=p+'%'; t.appendChild(s); }
+  }
+})();
+</script>
+<style>
+.segs{--s-acc:var(--olive,var(--accent,#5b6b3a));--s-warn:var(--kruste,var(--accent,#a4491f));--s-line:var(--leinen,var(--border,#ddd));
+  flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px;margin-top:6px}
+.seg{border:1px solid var(--s-line);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.seg-lab{font-size:.78rem;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg-zeit{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.05rem}
+.seg.zukunft{opacity:.45;background:var(--s-line)}
+.seg.aktiv{border:2px solid var(--s-acc);padding:5px 7px}
+.seg.aktiv .seg-zeit{color:var(--s-acc)}
+.seg.erledigt{opacity:.6}
+.seg.faellig{border:2px solid var(--s-warn);padding:5px 7px}
+.seg.faellig .seg-zeit,.seg.faellig .seg-lab{color:var(--s-warn);opacity:1}
+.seg-ok{font:inherit;font-size:.8rem;margin-top:3px;padding:3px 8px;border-radius:6px;border:1px solid var(--s-warn);background:var(--s-warn);color:#fff;cursor:pointer;align-self:flex-start}
+@media print{.segs{display:none}}
+</style>
+<script>
+(function(){
+  const pad=x=>String(x).padStart(2,'0');
+  const mm=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':'+pad(m):m)+':'+pad(s%60);};
+  function bauen(el,st){
+    let bar=el._segbar; const key=st.tot+'|'+st.sigs.map(x=>x.at).join(',');
+    if(bar&&bar._key===key) return bar;
+    if(bar) bar.remove();
+    const box=el.querySelector('.timer,.rt-box'); if(!box) return null;
+    bar=document.createElement('div'); bar.className='segs'; bar._key=key; el._ack=new Set();
+    const b=[0,...st.sigs.map(x=>x.at),st.tot]; bar._b=b;
+    const n=(el.dataset.signame||'Falten').replace('Dehnen und Falten','Falten'), k=b.length-2;
+    for(let i=0;i<b.length-1;i++){
+      const s=document.createElement('div'); s.className='seg';
+      const lab=i<k?(k>1?'bis '+(i+1)+'. '+n:'bis '+n):'bis Ende';
+      s.innerHTML='<span class="seg-lab"></span><span class="seg-zeit"></span>'+(i<k?'<button type="button" class="seg-ok" hidden>'+(el.dataset.sigok||'Gefaltet')+'</button>':'');
+      s.querySelector('.seg-lab').textContent=lab; s._lab=lab;
+      const ok=s.querySelector('.seg-ok'); if(ok) ok.addEventListener('click',()=>{el._ack.add(i);zeichne(el);});
+      bar.appendChild(s);
+    }
+    box.appendChild(bar); el._segbar=bar; return bar;
+  }
+  function zeichne(el){
+    const st=el._state&&el._state();
+    if(!st||st.tot===null||!st.sigs||!st.sigs.length){ if(el._segbar){el._segbar.remove();el._segbar=null;} return; }
+    const bar=bauen(el,st); if(!bar) return;
+    const b=bar._b, k=b.length-2, e=st.tot-st.rest;
+    [...bar.children].forEach((s,i)=>{
+      const z=s.querySelector('.seg-zeit'), ok=s.querySelector('.seg-ok'), lab=s.querySelector('.seg-lab');
+      s.className='seg'; lab.textContent=s._lab; if(ok) ok.hidden=true;
+      if(e<b[i]){ s.classList.add('zukunft'); z.textContent=mm(b[i+1]-b[i]); }
+      else if(e<b[i+1]){ s.classList.add('aktiv'); z.textContent=mm(b[i+1]-e); }
+      else if(i<k&&!el._ack.has(i)){ s.classList.add('faellig'); lab.textContent='fällig seit'; z.textContent=mm(e-b[i+1]); if(ok) ok.hidden=false; }
+      else { s.classList.add('erledigt'); z.textContent='✓'; }
+    });
+  }
+  setInterval(()=>document.querySelectorAll('#schritte>li, [data-timer]').forEach(el=>{ if(el._state) zeichne(el); }),500);
+})();
+</script>
+</body>
+</html>
